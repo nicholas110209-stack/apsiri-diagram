@@ -1,0 +1,37 @@
+# 使用本地已克隆的 drawio 源码构建（解决 GitHub 网络问题）
+# 用法:
+#   1. git clone https://github.com/jgraph/drawio.git drawio-src
+#   2. docker build -f Dockerfile.local -t drawio-custom:latest .
+
+FROM eclipse-temurin:11-jdk-jammy AS build
+
+RUN apt-get update -y && \
+    mkdir -p /usr/share/man/man1 && \
+    apt-get install -y ant unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY drawio-src ./drawio
+
+WORKDIR /build/drawio/etc/build
+RUN ant war
+
+FROM tomcat:9.0-jdk11-temurin
+
+RUN apt-get update -y && \
+    apt-get install -y --no-install-recommends xmlstarlet unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /build/drawio/build/draw.war /tmp/
+RUN mkdir -p $CATALINA_HOME/webapps/drawio && \
+    unzip -q /tmp/draw.war -d $CATALINA_HOME/webapps/drawio && \
+    rm /tmp/draw.war
+
+COPY docker-entrypoint.sh /
+RUN chmod 755 /docker-entrypoint.sh
+
+ENV DRAWIO_OFFLINE_MODE=1
+EXPOSE 8080 8443
+
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["catalina.sh", "run"]

@@ -1,0 +1,13 @@
+{
+  "name": "apsiri-diagram",
+  "description": "Self-hosted draw.io deployment with APSIRI branding and offline-friendly configuration.",
+  "homepage": "https://www.apsiri.cn/drawio/?offline=1&https=1&lang=zh",
+  "topics": [
+    "drawio",
+    "diagrams",
+    "uml",
+    "flowchart",
+    "docker",
+    "apsiri"
+  ]
+}
